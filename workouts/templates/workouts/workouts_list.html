@@ -1,0 +1,9 @@
+{% if workouts %}
+    <ul>
+    {% for workout in workouts %}
+        <li>{{ workout.date }}</li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>No workouts yet.</p>
+{% endif %}
