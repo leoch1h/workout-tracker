@@ -1,0 +1,21 @@
+from django.db import models
+ 
+class Workout(models.Model):
+    date = models.DateField()
+    def __str__(self):
+        return str(self.date)
+
+class Exercise(models.Model):
+    workout = models.ForeignKey(Workout, on_delete=models.CASCADE)
+    name = models.CharField(max_length=100)
+    def __str__(self):
+        return self.name
+
+class Set(models.Model):
+    exercise = models.ForeignKey(Exercise, on_delete=models.CASCADE)
+    weight = models.DecimalField(max_digits=4, decimal_places=1)
+    reps = models.IntegerField()
+    def __str__(self):
+        return f"{self.weight} kg {self.reps} reps"
+
+# Create your models here.
