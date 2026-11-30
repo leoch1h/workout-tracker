@@ -7,3 +7,6 @@ class WorkoutListView(generic.ListView):
     context_object_name = "workouts"
     model = Workout
 # Create your views here.
+class WorkoutDetailView(generic.DetailView):
+    model = Workout
+    template_name = "workouts/workout_detail.html"

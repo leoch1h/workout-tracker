@@ -3,4 +3,5 @@ from . import views
 app_name = "workouts"
 urlpatterns = [
     path("", views.WorkoutListView.as_view(), name="workout_list"),
+    path("<int:pk>/", views.WorkoutDetailView.as_view(), name="workout_detail"),
 ]

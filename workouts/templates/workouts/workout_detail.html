@@ -1,0 +1,14 @@
+<h1>{{ workout.date }}</h1>
+
+<ul>
+{% for exercise in workout.exercise_set.all %}
+    <li>{{ exercise.name }}
+        <ul>
+        {% for set in exercise.set_set.all %}
+            <li>{{ set.weight }} kg x {{ set.reps }}</li>
+        {% endfor %}
+        </ul>
+    </li>
+{% endfor %}
+</ul>
+<a href="{% url 'workouts:workout_list' %}">Back</a>
