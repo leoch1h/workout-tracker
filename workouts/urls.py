@@ -4,4 +4,5 @@ app_name = "workouts"
 urlpatterns = [
     path("", views.WorkoutListView.as_view(), name="workout_list"),
     path("<int:pk>/", views.WorkoutDetailView.as_view(), name="workout_detail"),
+    path("new/", views.WorkoutCreateView.as_view(), name="workout_create"),
 ]
