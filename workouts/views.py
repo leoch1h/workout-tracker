@@ -1,7 +1,8 @@
 from django.shortcuts import render
 from django.views import generic
-from .models import Workout
+from .models import Workout, Exercise
 from django.urls import reverse_lazy
+from django.urls import reverse
 class WorkoutListView(generic.ListView):
     ordering = ["-date"]
     template_name = "workouts/workouts_list.html"
@@ -15,3 +16,11 @@ class WorkoutCreateView(generic.CreateView):
     model = Workout
     fields = ["date"]
     success_url = reverse_lazy("workouts:workout_list")
+class ExerciseCreateView(generic.CreateView):
+    model = Exercise
+    fields = ["name"]
+    def form_valid(self, form):
+        form.instance.workout_id = self.kwargs["pk"]
+        return super().form_valid(form)
+    def get_success_url(self):
+        return reverse("workouts:workout_detail", args=[self.kwargs["pk"]])
