@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from django.views import generic
-from .models import Workout, Exercise
+from .models import Workout, Exercise, Set
 from django.urls import reverse_lazy
 from django.urls import reverse
 class WorkoutListView(generic.ListView):
@@ -24,3 +24,11 @@ class ExerciseCreateView(generic.CreateView):
         return super().form_valid(form)
     def get_success_url(self):
         return reverse("workouts:workout_detail", args=[self.kwargs["pk"]])
+class SetCreateView(generic.CreateView):
+    model = Set
+    fields = ["weight", "reps"]
+    def form_valid(self, form):
+        form.instance.exercise_id = self.kwargs["pk"]   
+        return super().form_valid(form)
+    def get_success_url(self):
+        return reverse("workouts:workout_detail", args=[self.object.exercise.workout_id])
