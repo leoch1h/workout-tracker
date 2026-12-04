@@ -11,4 +11,6 @@ urlpatterns = [
     path("exercises/<int:pk>/delete/", views.ExerciseDeleteView.as_view(), name="exercise_delete"),
     path("<int:pk>/delete/", views.WorkoutDeleteView.as_view(), name="workout_delete"),
     path("<int:pk>/edit/", views.WorkoutUpdateView.as_view(), name="workout_update"),
+    path("sets/<int:pk>/delete/", views.SetDeleteView.as_view(), name="set_delete"),
+    path("sets/<int:pk>/edit/", views.SetUpdateView.as_view(), name="set_update"),
 ]

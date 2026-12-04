@@ -50,3 +50,12 @@ class WorkoutUpdateView(UpdateView):
     fields = ["date"]
     def get_success_url(self):
         return reverse("workouts:workout_detail", args=[self.kwargs["pk"]])
+class SetDeleteView(DeleteView):
+    model = Set
+    def get_success_url(self):
+        return reverse("workouts:workout_detail", args=[self.object.exercise.workout_id])
+class SetUpdateView(UpdateView):
+    model = Set
+    fields = ["weight", "reps"]
+    def get_success_url(self):
+        return reverse("workouts:workout_detail", args=[self.object.exercise.workout_id])

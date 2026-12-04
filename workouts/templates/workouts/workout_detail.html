@@ -9,7 +9,10 @@
         
         <ul>
         {% for set in exercise.set_set.all %}
-            <li>{{ set.weight }} kg x {{ set.reps }}</li>
+            <li>{{ set.weight }} kg x {{ set.reps }}
+                <a href="{% url 'workouts:set_delete' set.id %}">Delete set</a>
+                <a href="{% url 'workouts:set_update' set.id %}">Edit set</a>
+            </li>
         {% endfor %}
         </ul>
     </li>
