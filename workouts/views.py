@@ -3,7 +3,7 @@ from django.views import generic
 from .models import Workout, Exercise, Set
 from django.urls import reverse_lazy
 from django.urls import reverse
-from django.views.generic.edit import UpdateView
+from django.views.generic.edit import UpdateView, DeleteView
 class WorkoutListView(generic.ListView):
     ordering = ["-date"]
     template_name = "workouts/workouts_list.html"
@@ -36,5 +36,9 @@ class SetCreateView(generic.CreateView):
 class ExerciseUpdateView(UpdateView):
     model = Exercise
     fields = ["name"]
+    def get_success_url(self):
+        return reverse("workouts:workout_detail", args=[self.object.workout_id])
+class ExerciseDeleteView(DeleteView):
+    model = Exercise
     def get_success_url(self):
         return reverse("workouts:workout_detail", args=[self.object.workout_id])

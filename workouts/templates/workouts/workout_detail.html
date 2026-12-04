@@ -5,6 +5,7 @@
     <li>{{ exercise.name }}
         <a href="{% url 'workouts:set_create' exercise.id %}">Add set</a>
         <a href="{% url 'workouts:exercise_update' exercise.id %}">Edit exercise</a>
+        <a href="{% url 'workouts:exercise_delete' exercise.id %}">Delete exercise</a>
         
         <ul>
         {% for set in exercise.set_set.all %}
