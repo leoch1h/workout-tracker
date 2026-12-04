@@ -1,8 +1,10 @@
 {% if workouts %}
     <ul>
     {% for workout in workouts %}
-        <li><a href="{% url 'workouts:workout_detail' workout.id %}">{{ workout.date }}</a></li>
-        
+        <li><a href="{% url 'workouts:workout_detail' workout.id %}">{{ workout.date }}</a>
+            <a href="{% url 'workouts:workout_update' workout.id %}">Edit workout</a>
+            <a href="{% url 'workouts:workout_delete' workout.id %}">Delete workout</a>
+        </li>
     {% endfor %}
     </ul>
 {% else %}

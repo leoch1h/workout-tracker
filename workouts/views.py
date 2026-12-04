@@ -42,3 +42,11 @@ class ExerciseDeleteView(DeleteView):
     model = Exercise
     def get_success_url(self):
         return reverse("workouts:workout_detail", args=[self.object.workout_id])
+class WorkoutDeleteView(DeleteView):
+    model = Workout
+    success_url = reverse_lazy("workouts:workout_list")
+class WorkoutUpdateView(UpdateView):
+    model = Workout
+    fields = ["date"]
+    def get_success_url(self):
+        return reverse("workouts:workout_detail", args=[self.kwargs["pk"]])
