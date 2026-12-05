@@ -45,3 +45,9 @@ class WorkoutUpdateViewTests(TestCase):
         workout.refresh_from_db()
         self.assertEqual(workout.date, datetime.date(2026,12,1))
         self.assertRedirects(response, reverse("workouts:workout_detail", args=[workout.id]))
+class WorkoutListViewTests(TestCase):
+    def test_list_shows_workout(self):
+        workout = Workout.objects.create(date=datetime.date(2026, 12, 1))
+        response = self.client.get(reverse("workouts:workout_list"))
+        self.assertContains(response, "Dec. 1, 2026")
+        self.assertIn(workout, response.context["workouts"])
