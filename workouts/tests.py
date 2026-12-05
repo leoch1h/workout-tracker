@@ -51,3 +51,18 @@ class WorkoutListViewTests(TestCase):
         response = self.client.get(reverse("workouts:workout_list"))
         self.assertContains(response, "Dec. 1, 2026")
         self.assertIn(workout, response.context["workouts"])
+class PersonalRecordTests(TestCase):
+    def test_personal_record_with_sets(self):
+        workout = Workout.objects.create(date=datetime.date(2026,11,20))
+        workout2 = Workout.objects.create(date=datetime.date(2026,11,25))
+        exercise = Exercise.objects.create(workout=workout, name="bench press")
+        exercise2 = Exercise.objects.create(workout=workout2, name="bench press")
+        Set.objects.create(exercise=exercise, weight=60, reps=10)
+        Set.objects.create(exercise=exercise, weight=65, reps=8)
+        Set.objects.create(exercise=exercise2, weight=70, reps=5)
+        self.assertEqual(exercise.personal_record(), 70) 
+    def test_personal_record_without_sets(self):
+        workout = Workout.objects.create()
+        exercise = Exercise.objects.create(workout=workout, name="squat")
+
+        self.assertIsNone(exercise.personal_record())

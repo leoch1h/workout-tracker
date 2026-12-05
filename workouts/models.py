@@ -1,5 +1,5 @@
 from django.db import models
-from django.db.models import Max
+from django.db.models import Max, Min
 from datetime import date
 
 class Workout(models.Model):
