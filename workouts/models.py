@@ -1,6 +1,7 @@
 from django.db import models
+from django.db.models import Max
 from datetime import date
- 
+
 class Workout(models.Model):
     date = models.DateField(default=date.today)
     def __str__(self):
@@ -11,7 +12,8 @@ class Exercise(models.Model):
     name = models.CharField(max_length=100)
     def __str__(self):
         return self.name
-
+    def personal_record(self):
+        return Set.objects.filter(exercise__name=self.name).aggregate(Max("weight"))["weight__max"]
 class Set(models.Model):
     exercise = models.ForeignKey(Exercise, on_delete=models.CASCADE)
     weight = models.DecimalField(max_digits=4, decimal_places=1)
