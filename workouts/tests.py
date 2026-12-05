@@ -35,3 +35,13 @@ class ExerciseDeleteViewTests(TestCase):
         self.assertEqual(workout.exercise_set.count(), 0)
         self.assertEqual(Set.objects.count(), 0)
         self.assertRedirects(response, reverse("workouts:workout_detail", args=[workout.id]))
+class WorkoutUpdateViewTests(TestCase):
+    def test_update_workout(self):
+        workout = Workout.objects.create()
+        response = self.client.post(
+            reverse("workouts:workout_update", args=[workout.id]),
+            data={"date":"2026-12-01"}
+        )
+        workout.refresh_from_db()
+        self.assertEqual(workout.date, datetime.date(2026,12,1))
+        self.assertRedirects(response, reverse("workouts:workout_detail", args=[workout.id]))
