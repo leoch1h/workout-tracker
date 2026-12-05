@@ -4,6 +4,6 @@
     <p>Are you sure you want to delete "{{ exercise.name }}"?</p>
 
     <input type="submit" value="Confirm">
-    <a href="{% url 'workouts:workout_detail' exercise.workout_id %}">Cancel</a>
+    <a class="btn" href="{% url 'workouts:workout_detail' exercise.workout_id %}">Cancel</a>
 </form>
 {% endblock content %}

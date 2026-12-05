@@ -5,21 +5,21 @@
 <ul>
 {% for exercise in workout.exercise_set.all %}
     <li>{{ exercise.name }}
-        <a href="{% url 'workouts:set_create' exercise.id %}">Add set</a>
-        <a href="{% url 'workouts:exercise_update' exercise.id %}">Edit exercise</a>
-        <a href="{% url 'workouts:exercise_delete' exercise.id %}">Delete exercise</a>
+        <a class="btn" href="{% url 'workouts:set_create' exercise.id %}">Add set</a>
+        <a class="btn" href="{% url 'workouts:exercise_update' exercise.id %}">Edit exercise</a>
+        <a class="btn" href="{% url 'workouts:exercise_delete' exercise.id %}">Delete exercise</a>
         PR :{{ exercise.personal_record|default_if_none:"-" }} kg
         <ul>
         {% for set in exercise.set_set.all %}
             <li>{{ set.weight }} kg x {{ set.reps }}
-                <a href="{% url 'workouts:set_delete' set.id %}">Delete set</a>
-                <a href="{% url 'workouts:set_update' set.id %}">Edit set</a>
+                <a class="btn" href="{% url 'workouts:set_delete' set.id %}">Delete set</a>
+                <a class="btn" href="{% url 'workouts:set_update' set.id %}">Edit set</a>
             </li>
         {% endfor %}
         </ul>
     </li>
 {% endfor %}
 </ul>
-<a href="{% url 'workouts:workout_list' %}">Back</a>
-<a href="{% url 'workouts:exercise_create' workout.id %}">Add exercise</a>
+<a class="btn" href="{% url 'workouts:workout_list' %}">Back</a>
+<a class="btn" href="{% url 'workouts:exercise_create' workout.id %}">Add exercise</a>
 {% endblock content %}
