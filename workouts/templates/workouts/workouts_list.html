@@ -1,3 +1,5 @@
+{% extends "workouts/base.html" %}
+{% block content %}
 {% if workouts %}
     <ul>
     {% for workout in workouts %}
@@ -11,3 +13,4 @@
     <p>No workouts yet.</p>
 {% endif %}
 <p><a href="{% url 'workouts:workout_create' %}">Add workout</a></p>
+{% endblock content %}

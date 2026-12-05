@@ -1,6 +1,9 @@
+{% extends "workouts/base.html" %}
+{% block content %}
 <form method="post">{% csrf_token %}
     <p>Are you sure you want to delete "{{ exercise.name }}"?</p>
 
     <input type="submit" value="Confirm">
     <a href="{% url 'workouts:workout_detail' exercise.workout_id %}">Cancel</a>
 </form>
+{% endblock content %}
