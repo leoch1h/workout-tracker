@@ -61,6 +61,6 @@ class SetUpdateView(UpdateView):
     fields = ["weight", "reps"]
     def get_success_url(self):
         return reverse("workouts:workout_detail", args=[self.object.exercise.workout_id])
-class WorkoutListAPIView(generics.ListAPIView):
+class WorkoutListAPIView(generics.ListCreateAPIView):
     queryset = Workout.objects.all()
     serializer_class = WorkoutSerializer
