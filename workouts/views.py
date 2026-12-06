@@ -4,6 +4,8 @@ from .models import Workout, Exercise, Set
 from django.urls import reverse_lazy
 from django.urls import reverse
 from django.views.generic.edit import UpdateView, DeleteView
+from rest_framework import generics
+from .serializers import WorkoutSerializer
 class WorkoutListView(generic.ListView):
     ordering = ["-date"]
     template_name = "workouts/workouts_list.html"
@@ -59,3 +61,6 @@ class SetUpdateView(UpdateView):
     fields = ["weight", "reps"]
     def get_success_url(self):
         return reverse("workouts:workout_detail", args=[self.object.exercise.workout_id])
+class WorkoutListAPIView(generics.ListAPIView):
+    queryset = Workout.objects.all()
+    serializer_class = WorkoutSerializer
