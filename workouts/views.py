@@ -64,3 +64,6 @@ class SetUpdateView(UpdateView):
 class WorkoutListAPIView(generics.ListCreateAPIView):
     queryset = Workout.objects.all()
     serializer_class = WorkoutSerializer
+class WorkoutDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Workout.objects.all()
+    serializer_class = WorkoutSerializer
