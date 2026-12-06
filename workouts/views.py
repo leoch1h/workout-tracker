@@ -74,3 +74,6 @@ class ExerciseListAPIView(generics.ListCreateAPIView):
         workout = get_object_or_404(Workout, pk=self.kwargs["pk"])
         serializer.save(workout=workout)
     serializer_class = ExerciseSerializer
+class ExerciseDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Exercise.objects.all()
+    serializer_class = ExerciseSerializer

@@ -16,4 +16,5 @@ urlpatterns = [
     path("api/", views.WorkoutListAPIView.as_view(), name="workout_list_api"),
     path("api/<int:pk>/", views.WorkoutDetailAPIView.as_view(), name="workout_detail_api"),
     path("api/<int:pk>/exercises/", views.ExerciseListAPIView.as_view(), name="exercise_list_api"),
+    path("api/exercises/<int:pk>/", views.ExerciseDetailAPIView.as_view(), name="exercise_detail_api"),
 ]
