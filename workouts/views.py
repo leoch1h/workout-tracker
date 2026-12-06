@@ -5,7 +5,7 @@ from django.urls import reverse_lazy
 from django.urls import reverse
 from django.views.generic.edit import UpdateView, DeleteView
 from rest_framework import generics
-from .serializers import WorkoutSerializer, ExerciseSerializer
+from .serializers import WorkoutSerializer, ExerciseSerializer, SetSerializer
 class WorkoutListView(generic.ListView):
     ordering = ["-date"]
     template_name = "workouts/workouts_list.html"
@@ -77,3 +77,13 @@ class ExerciseListAPIView(generics.ListCreateAPIView):
 class ExerciseDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Exercise.objects.all()
     serializer_class = ExerciseSerializer
+class SetListAPIView(generics.ListCreateAPIView):
+    def get_queryset(self):
+        return Set.objects.filter(exercise_id=self.kwargs["pk"])
+    def perform_create(self, serializer):
+        exercise = get_object_or_404(Exercise, pk=self.kwargs["pk"])
+        serializer.save(exercise=exercise)
+    serializer_class = SetSerializer
+class SetDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Set.objects.all()
+    serializer_class = SetSerializer
