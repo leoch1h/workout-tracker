@@ -62,10 +62,14 @@ class SetUpdateView(UpdateView):
     def get_success_url(self):
         return reverse("workouts:workout_detail", args=[self.object.exercise.workout_id])
 class WorkoutListAPIView(generics.ListCreateAPIView):
-    queryset = Workout.objects.prefetch_related("exercise_set__set_set")
+    def get_queryset(self):
+        return Workout.objects.filter(user=self.request.user).prefetch_related("exercise_set__set_set")
     serializer_class = WorkoutSerializer
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
 class WorkoutDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = Workout.objects.prefetch_related("exercise_set__set_set")
+    def get_queryset(self):
+        return Workout.objects.filter(user=self.request.user).prefetch_related("exercise_set__set_set")
     serializer_class = WorkoutSerializer
 class ExerciseListAPIView(generics.ListCreateAPIView):
     def get_queryset(self):

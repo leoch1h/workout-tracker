@@ -1,8 +1,10 @@
 from django.db import models
 from django.db.models import Max, Min
 from datetime import date
+from django.contrib.auth.models import User
 
 class Workout(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
     date = models.DateField(default=date.today)
     def __str__(self):
         return str(self.date)
