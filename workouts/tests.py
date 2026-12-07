@@ -91,4 +91,23 @@ class WorkoutAPICreateViewTests(APITestCase):
         )
         self.assertEqual(response.status_code, 400)
         self.assertEqual(Workout.objects.count(), 0)
-        
+class ExerciseAPICreateViewTests(APITestCase):
+    def test_exercise_api_create(self):
+        workout = Workout.objects.create()
+        response = self.client.post(
+            reverse("workouts:exercise_list_api", args=[workout.id]),
+            data={"name": "bench press"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(workout.exercise_set.count(), 1)        
+    
+    def test_exercise_api_wrong_workout(self):
+        Workout.objects.create()
+        response = self.client.post(
+            reverse("workouts:exercise_list_api", args=[999]),                    
+            data={"name": "bench press"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(Exercise.objects.count(), 0)
