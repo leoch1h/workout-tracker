@@ -3,6 +3,7 @@ import datetime
 from django.utils import timezone
 from .models import Workout, Exercise, Set
 from django.urls import reverse
+from rest_framework.test import APITestCase
 # Create your tests here.
 class SetCreateViewTests(TestCase):
     def test_create_set(self):
@@ -66,3 +67,28 @@ class PersonalRecordTests(TestCase):
         exercise = Exercise.objects.create(workout=workout, name="squat")
 
         self.assertIsNone(exercise.personal_record())
+class WorkoutAPIListViewTests(APITestCase):
+    def test_workout_api_list(self):
+        Workout.objects.create()
+        response = self.client.get(reverse("workouts:workout_list_api"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 1)
+class WorkoutAPICreateViewTests(APITestCase):
+    def test_workout_api_create(self):
+        response = self.client.post(
+        reverse("workouts:workout_list_api"),
+        format="json",
+        data={"date":"2026-12-01"}
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(Workout.objects.count(), 1)
+        self.assertEqual(response.data["date"], "2026-12-01")
+    def test_workout_api_create_fail(self):
+        response = self.client.post(
+            reverse("workouts:workout_list_api"),
+            format="json",
+            data={"date":"abc"}
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Workout.objects.count(), 0)
+        
