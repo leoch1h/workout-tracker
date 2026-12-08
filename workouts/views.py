@@ -6,57 +6,79 @@ from django.urls import reverse
 from django.views.generic.edit import UpdateView, DeleteView
 from rest_framework import generics
 from .serializers import WorkoutSerializer, ExerciseSerializer, SetSerializer
-class WorkoutListView(generic.ListView):
+from django.contrib.auth.mixins import LoginRequiredMixin
+class WorkoutListView(LoginRequiredMixin, generic.ListView):
+    def get_queryset(self):
+        return Workout.objects.filter(user=self.request.user)
     ordering = ["-date"]
     template_name = "workouts/workouts_list.html"
     context_object_name = "workouts"
     model = Workout
 # Create your views here.
-class WorkoutDetailView(generic.DetailView):
+class WorkoutDetailView(LoginRequiredMixin, generic.DetailView):
+    def get_queryset(self):
+        return Workout.objects.filter(user=self.request.user)
     model = Workout
     template_name = "workouts/workout_detail.html"
-class WorkoutCreateView(generic.CreateView):
+class WorkoutCreateView(LoginRequiredMixin, generic.CreateView):
     model = Workout
     fields = ["date"]
     success_url = reverse_lazy("workouts:workout_list")
-class ExerciseCreateView(generic.CreateView):
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        return super().form_valid(form)    
+class ExerciseCreateView(LoginRequiredMixin, generic.CreateView):
     model = Exercise
     fields = ["name"]
     def form_valid(self, form):
-        form.instance.workout_id = self.kwargs["pk"]
+        workout = get_object_or_404(Workout, pk=self.kwargs["pk"], user=self.request.user)
+        form.instance.workout = workout
         return super().form_valid(form)
     def get_success_url(self):
         return reverse("workouts:workout_detail", args=[self.kwargs["pk"]])
-class SetCreateView(generic.CreateView):
+class SetCreateView(LoginRequiredMixin, generic.CreateView):
     model = Set
     fields = ["weight", "reps"]
     def form_valid(self, form):
-        form.instance.exercise_id = self.kwargs["pk"]   
+        exercise = get_object_or_404(Exercise, pk=self.kwargs["pk"], workout__user=self.request.user) 
+        form.instance.exercise = exercise  
         return super().form_valid(form)
     def get_success_url(self):
         return reverse("workouts:workout_detail", args=[self.object.exercise.workout_id])
-class ExerciseUpdateView(UpdateView):
+class ExerciseUpdateView(LoginRequiredMixin, UpdateView):
+    def get_queryset(self):
+        return Exercise.objects.filter(workout__user=self.request.user)
     model = Exercise
     fields = ["name"]
     def get_success_url(self):
         return reverse("workouts:workout_detail", args=[self.object.workout_id])
-class ExerciseDeleteView(DeleteView):
+class ExerciseDeleteView(LoginRequiredMixin, DeleteView):
+    def get_queryset(self):
+        return Exercise.objects.filter(workout__user=self.request.user)
     model = Exercise
     def get_success_url(self):
         return reverse("workouts:workout_detail", args=[self.object.workout_id])
-class WorkoutDeleteView(DeleteView):
+class WorkoutDeleteView(LoginRequiredMixin, DeleteView):
+    def get_queryset(self):
+        return Workout.objects.filter(user=self.request.user)
     model = Workout
     success_url = reverse_lazy("workouts:workout_list")
-class WorkoutUpdateView(UpdateView):
+class WorkoutUpdateView(LoginRequiredMixin, UpdateView):
+    def get_queryset(self):
+        return Workout.objects.filter(user=self.request.user)
     model = Workout
     fields = ["date"]
     def get_success_url(self):
         return reverse("workouts:workout_detail", args=[self.kwargs["pk"]])
-class SetDeleteView(DeleteView):
+class SetDeleteView(LoginRequiredMixin, DeleteView):
+    def get_queryset(self):
+        return Set.objects.filter(exercise__workout__user=self.request.user)
     model = Set
     def get_success_url(self):
         return reverse("workouts:workout_detail", args=[self.object.exercise.workout_id])
-class SetUpdateView(UpdateView):
+class SetUpdateView(LoginRequiredMixin, UpdateView):
+    def get_queryset(self):
+        return Set.objects.filter(exercise__workout__user=self.request.user)
     model = Set
     fields = ["weight", "reps"]
     def get_success_url(self):
