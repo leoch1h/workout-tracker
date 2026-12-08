@@ -4,10 +4,15 @@ from django.utils import timezone
 from .models import Workout, Exercise, Set
 from django.urls import reverse
 from rest_framework.test import APITestCase
+from django.contrib.auth.models import User
+
 # Create your tests here.
 class SetCreateViewTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="bob", password="1234")
+        self.client.force_login(self.user)
     def test_create_set(self):
-        workout = Workout.objects.create()
+        workout = Workout.objects.create(user=self.user)
         exercise = Exercise.objects.create(workout=workout, name="bench press")
         response = self.client.post(
             reverse("workouts:set_create", args=[exercise.id]),
@@ -16,7 +21,7 @@ class SetCreateViewTests(TestCase):
         self.assertEqual(exercise.set_set.count(), 1)
         self.assertRedirects(response, reverse("workouts:workout_detail", args=[workout.id]))
     def test_create_set_fail(self):
-        workout = Workout.objects.create()
+        workout = Workout.objects.create(user=self.user)
         exercise = Exercise.objects.create(workout=workout, name="bench press")
         response = self.client.post(
             reverse("workouts:set_create", args=[exercise.id]),
@@ -25,8 +30,11 @@ class SetCreateViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(exercise.set_set.count(), 0)
 class ExerciseDeleteViewTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="bob", password="1234")
+        self.client.force_login(self.user)    
     def test_delete_exercise(self):
-        workout = Workout.objects.create()
+        workout = Workout.objects.create(user=self.user)
         exercise = Exercise.objects.create(workout=workout, name="bench press")
         Set.objects.create(exercise=exercise, weight=60, reps=10)
         Set.objects.create(exercise=exercise, weight=65, reps=8)
@@ -37,8 +45,11 @@ class ExerciseDeleteViewTests(TestCase):
         self.assertEqual(Set.objects.count(), 0)
         self.assertRedirects(response, reverse("workouts:workout_detail", args=[workout.id]))
 class WorkoutUpdateViewTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="bob", password="1234")
+        self.client.force_login(self.user)
     def test_update_workout(self):
-        workout = Workout.objects.create()
+        workout = Workout.objects.create(user=self.user)
         response = self.client.post(
             reverse("workouts:workout_update", args=[workout.id]),
             data={"date":"2026-12-01"}
@@ -47,15 +58,21 @@ class WorkoutUpdateViewTests(TestCase):
         self.assertEqual(workout.date, datetime.date(2026,12,1))
         self.assertRedirects(response, reverse("workouts:workout_detail", args=[workout.id]))
 class WorkoutListViewTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="bob", password="1234")
+        self.client.force_login(self.user)    
     def test_list_shows_workout(self):
-        workout = Workout.objects.create(date=datetime.date(2026, 12, 1))
+        workout = Workout.objects.create(date=datetime.date(2026, 12, 1), user=self.user)
         response = self.client.get(reverse("workouts:workout_list"))
         self.assertContains(response, "Dec. 1, 2026")
         self.assertIn(workout, response.context["workouts"])
 class PersonalRecordTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="bob", password="1234")
+        self.client.force_login(self.user)    
     def test_personal_record_with_sets(self):
-        workout = Workout.objects.create(date=datetime.date(2026,11,20))
-        workout2 = Workout.objects.create(date=datetime.date(2026,11,25))
+        workout = Workout.objects.create(date=datetime.date(2026,11,20), user=self.user)
+        workout2 = Workout.objects.create(date=datetime.date(2026,11,25), user=self.user)
         exercise = Exercise.objects.create(workout=workout, name="bench press")
         exercise2 = Exercise.objects.create(workout=workout2, name="bench press")
         Set.objects.create(exercise=exercise, weight=60, reps=10)
@@ -63,17 +80,29 @@ class PersonalRecordTests(TestCase):
         Set.objects.create(exercise=exercise2, weight=70, reps=5)
         self.assertEqual(exercise.personal_record(), 70) 
     def test_personal_record_without_sets(self):
-        workout = Workout.objects.create()
+        workout = Workout.objects.create(user=self.user)
         exercise = Exercise.objects.create(workout=workout, name="squat")
 
         self.assertIsNone(exercise.personal_record())
 class WorkoutAPIListViewTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="bob", password="1234")
+        self.client.force_authenticate(self.user)
     def test_workout_api_list(self):
-        Workout.objects.create()
+        Workout.objects.create(user=self.user)
         response = self.client.get(reverse("workouts:workout_list_api"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data), 1)
+    def test_workout_api_different_user(self):
+        user2 = User.objects.create_user(username="angel", password="4321")
+        workout = Workout.objects.create(user=self.user)
+        self.client.force_authenticate(user2)
+        response = self.client.get(reverse("workouts:workout_detail_api", args=[workout.id]))
+        self.assertEqual(response.status_code, 404)
 class WorkoutAPICreateViewTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="bob", password="1234")
+        self.client.force_authenticate(self.user)    
     def test_workout_api_create(self):
         response = self.client.post(
         reverse("workouts:workout_list_api"),
@@ -92,8 +121,11 @@ class WorkoutAPICreateViewTests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(Workout.objects.count(), 0)
 class ExerciseAPICreateViewTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="bob", password="1234")
+        self.client.force_authenticate(self.user)
     def test_exercise_api_create(self):
-        workout = Workout.objects.create()
+        workout = Workout.objects.create(user=self.user)
         response = self.client.post(
             reverse("workouts:exercise_list_api", args=[workout.id]),
             data={"name": "bench press"},
@@ -103,7 +135,7 @@ class ExerciseAPICreateViewTests(APITestCase):
         self.assertEqual(workout.exercise_set.count(), 1)        
     
     def test_exercise_api_wrong_workout(self):
-        Workout.objects.create()
+        Workout.objects.create(user=self.user)
         response = self.client.post(
             reverse("workouts:exercise_list_api", args=[999]),                    
             data={"name": "bench press"},
@@ -112,8 +144,11 @@ class ExerciseAPICreateViewTests(APITestCase):
         self.assertEqual(response.status_code, 404)
         self.assertEqual(Exercise.objects.count(), 0)
 class SetAPICreateViewTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="bob", password="1234")
+        self.client.force_authenticate(self.user)    
     def test_set_api_create(self):
-        workout = Workout.objects.create()
+        workout = Workout.objects.create(user=self.user)
         exercise = Exercise.objects.create(workout=workout, name="Triceps Push down with cable")
         response = self.client.post(
             reverse("workouts:set_list_api", args=[exercise.id]),
@@ -123,7 +158,7 @@ class SetAPICreateViewTests(APITestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(exercise.set_set.count(), 1)
     def test_set_api_wrong_exercise(self):
-        workout = Workout.objects.create()
+        workout = Workout.objects.create(user=self.user)
         Exercise.objects.create(workout=workout, name="Triceps Push down with cable")
         response = self.client.post(
             reverse("workouts:set_list_api", args=[222]),
