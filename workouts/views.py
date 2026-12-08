@@ -73,21 +73,23 @@ class WorkoutDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = WorkoutSerializer
 class ExerciseListAPIView(generics.ListCreateAPIView):
     def get_queryset(self):
-        return Exercise.objects.filter(workout_id=self.kwargs["pk"])
+        return Exercise.objects.filter(workout_id=self.kwargs["pk"], workout__user=self.request.user)
     def perform_create(self, serializer):
-        workout = get_object_or_404(Workout, pk=self.kwargs["pk"])
+        workout = get_object_or_404(Workout, pk=self.kwargs["pk"], user=self.request.user)
         serializer.save(workout=workout)
     serializer_class = ExerciseSerializer
 class ExerciseDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = Exercise.objects.all()
+    def get_queryset(self):
+        return Exercise.objects.filter(workout__user=self.request.user)
     serializer_class = ExerciseSerializer
 class SetListAPIView(generics.ListCreateAPIView):
     def get_queryset(self):
-        return Set.objects.filter(exercise_id=self.kwargs["pk"])
+        return Set.objects.filter(exercise_id=self.kwargs["pk"], exercise__workout__user=self.request.user)
     def perform_create(self, serializer):
-        exercise = get_object_or_404(Exercise, pk=self.kwargs["pk"])
+        exercise = get_object_or_404(Exercise, pk=self.kwargs["pk"], workout__user=self.request.user)
         serializer.save(exercise=exercise)
     serializer_class = SetSerializer
 class SetDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = Set.objects.all()
+    def get_queryset(self):    
+        return Set.objects.filter(exercise__workout__user=self.request.user)
     serializer_class = SetSerializer
