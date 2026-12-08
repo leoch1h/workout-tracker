@@ -167,3 +167,27 @@ class SetAPICreateViewTests(APITestCase):
         )
         self.assertEqual(response.status_code, 404)
         self.assertEqual(Set.objects.count(), 0)
+class OtherUserAccessTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(username="bob", password="1234")
+        self.other = User.objects.create_user(username="angel", password="4321")
+        self.client.force_login(self.other)
+    def test_other_user_access(self):
+        workout = Workout.objects.create(user=self.owner)
+        response = self.client.get(reverse("workouts:workout_detail", args=[workout.id])) 
+        self.assertEqual(response.status_code, 404)
+    def test_other_user_delete(self):
+        workout = Workout.objects.create(user=self.owner)
+        response = self.client.post(
+            reverse("workouts:workout_delete", args=[workout.id])
+        )
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(Workout.objects.count(), 1)
+    def test_other_user_create_exercise(self):
+        workout = Workout.objects.create(user=self.owner)
+        response = self.client.post(
+            reverse("workouts:exercise_create", args=[workout.id]),
+            data={"name": "bench press"}
+        )
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(Exercise.objects.count(), 0)
