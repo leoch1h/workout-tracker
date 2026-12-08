@@ -5,6 +5,7 @@ from .models import Workout, Exercise, Set
 from django.urls import reverse
 from rest_framework.test import APITestCase
 from django.contrib.auth.models import User
+from rest_framework.authtoken.models import Token
 
 # Create your tests here.
 class SetCreateViewTests(TestCase):
@@ -191,3 +192,11 @@ class OtherUserAccessTests(TestCase):
         )
         self.assertEqual(response.status_code, 404)
         self.assertEqual(Exercise.objects.count(), 0)
+class TokenAPIViewTests(APITestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(username="bob", password="1234")
+    def test_token(self):
+        token = Token.objects.create(user=self.owner)
+        self.client.credentials(HTTP_AUTHORIZATION="Token " + token.key)
+        response = self.client.get(reverse("workouts:workout_list_api"))
+        self.assertEqual(response.status_code, 200)

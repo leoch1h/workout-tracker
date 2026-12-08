@@ -85,7 +85,11 @@ class SetUpdateView(LoginRequiredMixin, UpdateView):
         return reverse("workouts:workout_detail", args=[self.object.exercise.workout_id])
 class WorkoutListAPIView(generics.ListCreateAPIView):
     def get_queryset(self):
-        return Workout.objects.filter(user=self.request.user).prefetch_related("exercise_set__set_set")
+        return (
+        Workout.objects.filter(user=self.request.user)
+        .prefetch_related("exercise_set__set_set")
+        .order_by("-date")
+        )
     serializer_class = WorkoutSerializer
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)

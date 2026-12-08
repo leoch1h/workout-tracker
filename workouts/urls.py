@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from rest_framework.authtoken.views import obtain_auth_token
 app_name = "workouts"
 urlpatterns = [
     path("", views.WorkoutListView.as_view(), name="workout_list"),
@@ -19,4 +20,5 @@ urlpatterns = [
     path("api/exercises/<int:pk>/", views.ExerciseDetailAPIView.as_view(), name="exercise_detail_api"),
     path("api/exercises/<int:pk>/sets/", views.SetListAPIView.as_view(), name="set_list_api"),
     path("api/sets/<int:pk>/", views.SetDetailAPIView.as_view(), name="set_detail_api"),
+    path("api/token/", obtain_auth_token, name="token")
 ]
