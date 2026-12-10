@@ -10,16 +10,19 @@ This is a workout tracker, you can track your workouts, exercises and sets.
 
 - Python 3.15.0
 - Django 6.1.3
-- SQLite
+- PostgreSQL
 - Django REST Framework
 
 ## Getting started
+Requires Python 3 and PostgreSQL
 ```bash
 git clone https://github.com/leoch1h/workout-tracker.git
 cd workout-tracker
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env #Then open .env and set your own SECRET_KEY
+createdb workout_tracker
 python manage.py migrate
 python manage.py runserver
 ```
@@ -38,7 +41,7 @@ This keeps weight and reps as numbers, so the database can calculate the persona
 - **The workout API uses `prefetch_related`** to avoid the N+1 problem. Without it, Django made one extra query per workout for its exercises and one per exercise for its sets. Now the whole list takes three queries, no matter how many workouts there are.
 ## What's next
 - [x] Add a REST API with Django REST Framework
-- [ ] Switch from SQLite to PostgreSQL 
+- [x] Switch from SQLite to PostgreSQL 
 - [ ] Add user authentication
 - [ ] Add Docker setup
 - [ ] Make exercise names case-insensitive
