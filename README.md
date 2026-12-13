@@ -1,4 +1,6 @@
 # Workout Tracker
+[![Tests](https://github.com/leoch1h/workout-tracker/actions/workflows/tests.yml/badge.svg)](https://github.com/leoch1h/workout-tracker/actions/workflows/tests.yml)
+
 This is a workout tracker, you can track your workouts, exercises and sets.
 
 ## Features
@@ -15,6 +17,7 @@ This is a workout tracker, you can track your workouts, exercises and sets.
 - Django REST Framework
 - Docker
 - pytest
+- Github Actions
 
 ## Getting started
 ### Local setup
@@ -60,5 +63,5 @@ This keeps weight and reps as numbers, so the database can calculate the persona
 - [x] Switch from SQLite to PostgreSQL 
 - [x] Add user authentication
 - [x] Add Docker setup
-- [x] Move tests to pytests
+- [x] Move tests to pytest
 - [ ] Make exercise names case-insensitive
