@@ -202,6 +202,7 @@ class SetDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
 
     serializer_class = SetSerializer
 
+
 class SignUpView(CreateView):
     form_class = UserCreationForm
     template_name = "registration/signup.html"

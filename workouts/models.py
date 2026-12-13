@@ -20,9 +20,9 @@ class Exercise(models.Model):
         return self.name
 
     def personal_record(self):
-        return Set.objects.filter(exercise__name=self.name).aggregate(Max("weight"))[
-            "weight__max"
-        ]
+        return Set.objects.filter(exercise__name__iexact=self.name).aggregate(
+            Max("weight")
+        )["weight__max"]
 
 
 class Set(models.Model):

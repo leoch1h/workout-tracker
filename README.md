@@ -64,4 +64,4 @@ This keeps weight and reps as numbers, so the database can calculate the persona
 - [x] Add user authentication
 - [x] Add Docker setup
 - [x] Move tests to pytest
-- [ ] Make exercise names case-insensitive
+- [x] Make exercise names case-insensitive

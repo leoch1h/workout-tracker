@@ -111,6 +111,15 @@ class PersonalRecordTests(TestCase):
 
         self.assertIsNone(exercise.personal_record())
 
+    def test_personal_record_ignores_case(self):
+        workout = Workout.objects.create(user=self.user)
+        workout2 = Workout.objects.create(user=self.user)
+        exercise = Exercise.objects.create(workout=workout, name="bench press")
+        exercise2 = Exercise.objects.create(workout=workout2, name="Bench press")
+        Set.objects.create(exercise=exercise, weight=60, reps=10)
+        Set.objects.create(exercise=exercise2, weight=70, reps=5)
+        self.assertEqual(exercise.personal_record(), 70)
+
 
 class OtherUserAccessTests(TestCase):
     def setUp(self):
