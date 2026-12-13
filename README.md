@@ -14,6 +14,7 @@ This is a workout tracker, you can track your workouts, exercises and sets.
 - PostgreSQL
 - Django REST Framework
 - Docker
+- pytest
 
 ## Getting started
 ### Local setup
@@ -42,8 +43,8 @@ docker compose down # stop everything
 ```
 ## Running tests
 ```bash
-python manage.py test workouts #local
-docker compose exec web python manage.py test # docker
+pytest #local
+docker compose exec web pytest # docker
 ```
 
 ## Design decisions
@@ -59,4 +60,5 @@ This keeps weight and reps as numbers, so the database can calculate the persona
 - [x] Switch from SQLite to PostgreSQL 
 - [x] Add user authentication
 - [x] Add Docker setup
+- [x] Move tests to pytests
 - [ ] Make exercise names case-insensitive
