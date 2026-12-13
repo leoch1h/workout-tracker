@@ -3,10 +3,11 @@ from django.views import generic
 from .models import Workout, Exercise, Set
 from django.urls import reverse_lazy
 from django.urls import reverse
-from django.views.generic.edit import UpdateView, DeleteView
+from django.views.generic.edit import UpdateView, DeleteView, CreateView
 from rest_framework import generics
 from .serializers import WorkoutSerializer, ExerciseSerializer, SetSerializer
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.forms import UserCreationForm
 
 
 class WorkoutListView(LoginRequiredMixin, generic.ListView):
@@ -200,3 +201,8 @@ class SetDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
         return Set.objects.filter(exercise__workout__user=self.request.user)
 
     serializer_class = SetSerializer
+
+class SignUpView(CreateView):
+    form_class = UserCreationForm
+    template_name = "registration/signup.html"
+    success_url = reverse_lazy("login")

@@ -6,3 +6,12 @@ body { background: #121212;
     }
 a { color: #4fc3f7;}
 .btn { padding: 4px 10px; border: 1px solid #4fc3f7; border-radius: 4px; text-decoration: none; display: inline-block; margin: 4px;}
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #444;
+}
+.navbar form { margin: 0; }

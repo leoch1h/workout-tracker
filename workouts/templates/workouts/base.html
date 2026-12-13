@@ -1,3 +1,14 @@
 {% load static %}
 <link rel="stylesheet" href="{% static 'workouts/style.css' %}">
+{% if user.is_authenticated %}
+<nav class="navbar">
+  <a href="{% url 'workouts:workout_list' %}">Workout Tracker</a>
+  {% if user.is_authenticated %}
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit">Log out</button>
+  </form>
+  {% endif %}
+</nav>
+{% endif %}
 {% block content %}{% endblock %}
