@@ -64,5 +64,7 @@ This keeps weight and reps as numbers, so the database can calculate the persona
 - [x] Add user authentication
 - [x] Add Docker setup
 - [x] Move tests to pytest
-- [x] Make exercise names case-insensitive
+- [x] Make exercise names 
+
+case-insensitive
 **Live demo:** https://workout-tracker-tgty.onrender.com/

@@ -120,7 +120,16 @@ class PersonalRecordTests(TestCase):
         Set.objects.create(exercise=exercise2, weight=70, reps=5)
         self.assertEqual(exercise.personal_record(), 70)
 
-
+    def test_personal_record_ignores_other_users(self):
+        user2 = User.objects.create_user(username="bobby", password="3822")
+        workout = Workout.objects.create(user=self.user)
+        workout2 = Workout.objects.create(user=user2)
+        exercise = Exercise.objects.create(workout=workout, name="bench press")
+        exercise2 = Exercise.objects.create(workout=workout2, name="bench press")
+        Set.objects.create(exercise=exercise, weight=60, reps=10)
+        Set.objects.create(exercise=exercise2, weight=20, reps=2)
+        self.assertEqual(exercise2.personal_record(), 20)
+        self.assertEqual(exercise.personal_record(), 60)
 class OtherUserAccessTests(TestCase):
     def setUp(self):
         self.owner = User.objects.create_user(username="bob", password="1234")
