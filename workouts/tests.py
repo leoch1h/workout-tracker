@@ -85,6 +85,11 @@ class WorkoutListViewTests(TestCase):
         self.assertContains(response, "Dec. 1, 2026")
         self.assertIn(workout, response.context["workouts"])
 
+    def test_list_shows_correct_order_by(self):
+        workout2 = Workout.objects.create(user=self.user, date=datetime.date(2026,12,1))
+        workout = Workout.objects.create(user=self.user, date=datetime.date(2026,12,10))
+        response = self.client.get(reverse("workouts:workout_list"))
+        self.assertEqual(list(response.context["workouts"]), [workout, workout2])
 
 class PersonalRecordTests(TestCase):
     def setUp(self):

@@ -12,9 +12,8 @@ from django.contrib.auth.forms import UserCreationForm
 
 class WorkoutListView(LoginRequiredMixin, generic.ListView):
     def get_queryset(self):
-        return Workout.objects.filter(user=self.request.user)
+        return Workout.objects.filter(user=self.request.user).order_by("-date")
 
-    ordering = ["-date"]
     template_name = "workouts/workouts_list.html"
     context_object_name = "workouts"
     model = Workout
