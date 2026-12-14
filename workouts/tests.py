@@ -130,6 +130,8 @@ class PersonalRecordTests(TestCase):
         Set.objects.create(exercise=exercise2, weight=20, reps=2)
         self.assertEqual(exercise2.personal_record(), 20)
         self.assertEqual(exercise.personal_record(), 60)
+
+
 class OtherUserAccessTests(TestCase):
     def setUp(self):
         self.owner = User.objects.create_user(username="bob", password="1234")

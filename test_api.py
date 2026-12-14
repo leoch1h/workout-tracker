@@ -1,6 +1,6 @@
 from django.urls import reverse
 from workouts.models import Workout, Exercise, Set
-
+import pytest
 
 def test_workout_list_requires_login(client,db):
     response = client.get(reverse("workouts:workout_list_api"))
@@ -92,3 +92,16 @@ def test_token(token, api_client):
     api_client.credentials(HTTP_AUTHORIZATION="Token " + token.key)
     response = api_client.get(reverse("workouts:workout_list_api"))
     assert response.status_code == 200
+
+@pytest.mark.parametrize("weight, reps", [
+    (-20, 10),
+    (60, -1),
+])
+def test_negative_set_api(exercise, auth_client, weight, reps):
+    response = auth_client.post(
+        reverse("workouts:set_list_api", args=[exercise.id]),
+        format="json",
+        data={"weight": weight, "reps": reps}
+        )
+    assert response.status_code == 400
+    assert Set.objects.count() == 0
