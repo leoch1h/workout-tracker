@@ -1,7 +1,7 @@
 import pytest
 from django.contrib.auth.models import User
 from rest_framework.test import APIClient
-from workouts.models import Workout, Exercise
+from workouts.models import Workout, Exercise, Notes
 from rest_framework.authtoken.models import Token
 
 
@@ -39,3 +39,7 @@ def exercise(workout):
 @pytest.fixture
 def token(user2):
     return Token.objects.create(user=user2)
+
+@pytest.fixture
+def notes(workout):
+    return Notes.objects.create(workout=workout, notes="Hi")

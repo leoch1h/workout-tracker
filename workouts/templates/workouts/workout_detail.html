@@ -19,7 +19,15 @@
         </ul>
     </li>
 {% endfor %}
+{% if workout.notes %}
+    <p>{{ workout.notes.notes }}</p>
+    <a class="btn" href="{% url 'workouts:notes_delete' workout.notes.id %}">Delete note</a>
+    <a class="btn" href="{% url 'workouts:notes_update' workout.notes.id %}">Edit note</a>
+{% else %}
+    <a class="btn" href="{% url 'workouts:notes_create' workout.id %}">Add note</a>
+{% endif %}
 </ul>
 <a class="btn" href="{% url 'workouts:workout_list' %}">Back</a>
 <a class="btn" href="{% url 'workouts:exercise_create' workout.id %}">Add exercise</a>
+
 {% endblock content %}

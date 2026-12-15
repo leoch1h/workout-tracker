@@ -50,4 +50,17 @@ urlpatterns = [
     ),
     path("api/sets/<int:pk>/", views.SetDetailAPIView.as_view(), name="set_detail_api"),
     path("api/token/", obtain_auth_token, name="token"),
+    path("<int:pk>/notes/new/", views.NotesCreateView.as_view(), name="notes_create"),
+    path(
+        "notes/<int:pk>/delete/", views.NotesDeleteView.as_view(), name="notes_delete"
+    ),
+    path("notes/<int:pk>/edit/", views.NotesUpdateView.as_view(), name="notes_update"),
+    path(
+        "api/<int:pk>/notes/", views.NotesListAPIView.as_view(), name="notes_api_list"
+    ),
+    path(
+        "api/notes/<int:pk>/",
+        views.NotesDetailAPIView.as_view(),
+        name="notes_api_detail",
+    ),
 ]

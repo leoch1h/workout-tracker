@@ -37,4 +37,12 @@ class Set(models.Model):
         return f"{self.weight} kg {self.reps} reps"
 
 
+class Notes(models.Model):
+    workout = models.OneToOneField(Workout, on_delete=models.CASCADE)
+    notes = models.CharField(max_length=200)
+
+    def __str__(self):
+        return self.notes
+
+
 # Create your models here.

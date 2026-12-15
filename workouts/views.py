@@ -1,13 +1,19 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.views import generic
-from .models import Workout, Exercise, Set
+from .models import Workout, Exercise, Set, Notes
 from django.urls import reverse_lazy
 from django.urls import reverse
 from django.views.generic.edit import UpdateView, DeleteView, CreateView
 from rest_framework import generics
-from .serializers import WorkoutSerializer, ExerciseSerializer, SetSerializer
+from .serializers import (
+    WorkoutSerializer,
+    ExerciseSerializer,
+    SetSerializer,
+    Noteserializer,
+)
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.forms import UserCreationForm
+from rest_framework.exceptions import ValidationError
 
 
 class WorkoutListView(LoginRequiredMixin, generic.ListView):
@@ -24,7 +30,6 @@ class WorkoutDetailView(LoginRequiredMixin, generic.DetailView):
     def get_queryset(self):
         return Workout.objects.filter(user=self.request.user)
 
-    model = Workout
     template_name = "workouts/workout_detail.html"
 
 
@@ -206,3 +211,65 @@ class SignUpView(CreateView):
     form_class = UserCreationForm
     template_name = "registration/signup.html"
     success_url = reverse_lazy("login")
+
+
+class NotesCreateView(LoginRequiredMixin, generic.CreateView):
+    model = Notes
+    fields = ["notes"]
+
+    def form_valid(self, form):
+        workout = get_object_or_404(
+            Workout, pk=self.kwargs["pk"], user=self.request.user
+        )
+        form.instance.workout = workout
+        if Notes.objects.filter(workout=workout).exists():
+            return redirect("workouts:workout_detail", workout.id)
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("workouts:workout_detail", args=[self.kwargs["pk"]])
+
+
+class NotesDeleteView(LoginRequiredMixin, generic.DeleteView):
+    def get_queryset(self):
+        return Notes.objects.filter(workout__user=self.request.user)
+
+    model = Notes
+
+    def get_success_url(self):
+        return reverse("workouts:workout_detail", args=[self.object.workout_id])
+
+
+class NotesUpdateView(LoginRequiredMixin, generic.UpdateView):
+    def get_queryset(self):
+        return Notes.objects.filter(workout__user=self.request.user)
+
+    model = Notes
+    fields = ["notes"]
+
+    def get_success_url(self):
+        return reverse("workouts:workout_detail", args=[self.object.workout_id])
+
+
+class NotesListAPIView(generics.ListCreateAPIView):
+    def get_queryset(self):
+        return Notes.objects.filter(
+            workout_id=self.kwargs["pk"], workout__user=self.request.user
+        )
+
+    def perform_create(self, serializer):
+        workout = get_object_or_404(
+            Workout, pk=self.kwargs["pk"], user=self.request.user
+        )
+        if Notes.objects.filter(workout=workout).exists():
+            raise ValidationError("Note already exists")
+        serializer.save(workout=workout)
+
+    serializer_class = Noteserializer
+
+
+class NotesDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+    def get_queryset(self):
+        return Notes.objects.filter(workout__user=self.request.user)
+
+    serializer_class = Noteserializer
